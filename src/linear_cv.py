@@ -6,7 +6,7 @@ from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from baseline import load_cohort
+from .baseline import load_cohort
 from config import FEATURES_A, N_FOLDS, RAW_CSV, RESULTS, TARGET
 
 
