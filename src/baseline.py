@@ -10,7 +10,7 @@ from sklearn.model_selection import KFold, train_test_split
 from sklearn.pipeline import Pipeline
 
 from config import FEATURES_A, N_FOLDS, RAW_CSV, RESULTS, SEED, TARGET, TEST_SIZE
-from examine import GASOLINE_TYPES
+from .examine import GASOLINE_TYPES
 
 
 def load_cohort():

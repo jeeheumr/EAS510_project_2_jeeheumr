@@ -12,7 +12,7 @@ engine specifications alone?
 The approved project compares a training-mean baseline, Linear
 Regression, and Decision Tree Regression using two feature sets.
 
-## Interim status — November 21, 2026
+## Project status — December 3, 2026
 
 Completed:
 - Downloaded and inspected the DOE/EPA vehicle dataset.
@@ -23,9 +23,11 @@ Completed:
 - Evaluated the mean baseline using shuffled five-fold cross-validation
   on the training partition.
 - Saved cross-validation results and vehicle split assignments.
+- Evaluated Linear Regression on feature sets A and B using same five folds.
 
 Remaining:
-- Linear Regression and Decision Tree comparisons for feature sets A and B.
+- Compare Decision Tree Regression on features A and B.
+- Compare neural network architectures on the same feature sets and folds.
 - Decision Tree hyperparameter search and training/validation error analysis.
 - Final held-out test evaluation after model selection.
 - Model interpretation, diagnostic plots, and largest-error analysis.
@@ -58,7 +60,7 @@ missing `displ` values and three missing `cylinders` values encoded as
 `NA`. The initial audit's blank counts count empty strings only.
 
 Numerical missing values are imputed using training-fold medians.
-Blank technology indicators will be represented as `Not reported`
+Blank technology indicators are represented as `Not reported`
 in the expanded feature pipeline.
 
 Original CSV SHA-256:
@@ -94,7 +96,24 @@ Saved evidence:
 - [Fold-level baseline results](results/full/baseline_cv_folds.csv)
 - [Baseline summary](results/full/baseline_cv_summary.csv)
 
-## Run the current baseline
+## Linear Regression Results
+
+Both models used the same five validation folds in the training partition. 
+Feature Set A relies on engine displacement and cylinder count.
+Feature Set B, on the hand, incorporates model year, vehicle class, drivetrain, transmission, fuel grade and technology indicators.
+
+| Model | Mean MAE (MPG) | Mean RMSE (MPG)
+| Mean baseline | 3.8156 | 4.8706
+| Linear Regression A | 2.3479 | 3.0617
+| Linear Regression B | 1.5283 | 2.0878
+
+Adding the expanded vehicle features reduced cross-validation MAE by 0.8197 MPG (about 35%)
+compared with the engine-only linear model.
+
+- Linear regression fold results (result/full/linear_cv_folds.csv)
+- Linear regression comparison summary (result/full/linear_cv_summary.csv)
+
+## Run the current baseline, linear regression
 
 Tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3,
 pandas 2.2.3, and scikit-learn 1.6.1.
@@ -110,8 +129,9 @@ python -m pip install -r requirements.txt
 Place the original `vehicles.csv` in the repository root, then run:
 
 ```bash
-python examine.py --input vehicles.csv --expected-sha256 e840f1532db12a92a5f57228f137ee08704dd070aa201d02fc5d6d8a5ebe8b74
-python baseline.py
+python -m src.examine.py --input vehicles.csv --expected-sha256 e840f1532db12a92a5f57228f137ee08704dd070aa201d02fc5d6d8a5ebe8b74
+python -m src.baseline.py
+python -m src.linear_cv.py
 ```
 
 The audit writes `results/full/data_audit.json`.
@@ -126,7 +146,7 @@ sample and required `python main.py` interface are planned next.
 - Feature Set A: `displ`, `cylinders`.
 - Feature Set B: Set A plus `year`, `VClass`, `drive`, `trany`,
   `fuelType1`, `tCharger`, `sCharger`, and `startStop`.
-- Models: mean baseline, Linear Regression, Decision Tree Regression.
+- Models: mean baseline, Linear Regression, Decision Tree Regression and MLP regression
 - Tree grid: `max_depth` in [3, 5, 8, 12] and
   `min_samples_leaf` in [10, 25, 50].
 - Selection metric: training cross-validation MAE, with RMSE also reported.
@@ -139,5 +159,6 @@ generalization.
 ## AI assistance
 
 ChatGPT debugging the `NA` parsing issue, interpreting execution output, and
-drafting documentation. The final report will update this disclosure to reflect the
-completed work.
+drafting documentation.
+
+The final report will update this disclosure to reflect the completed work.
