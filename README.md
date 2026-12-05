@@ -14,25 +14,25 @@ Regression, and Decision Tree Regression using two feature sets.
 
 ## Project status — December 3, 2026
 
-Completed:
-- Downloaded and inspected the DOE/EPA vehicle dataset.
-- Applied the approved conventional gasoline vehicle filters.
-- Checked target validity and missing or duplicate vehicle IDs.
-- Identified and handled explicit `NA` values in numerical predictors.
-- Created a reproducible 80/20 train/test split.
-- Evaluated the mean baseline using shuffled five-fold cross-validation
-  on the training partition.
-- Saved cross-validation results and vehicle split assignments.
-- Evaluated Linear Regression on feature sets A and B using same five folds.
+Completed: 
+- Downloaded and inspected the DOE/EPA vehicle dataset. 
+- Applied the approved conventional gasoline vehicle filters. 
+- Checked target validity and missing or duplicate vehicle IDs. 
+- Identified and handled explicit `NA` values in numerical predictors. 
+- Created a reproducible 80/20 train/test split. 
+- Evaluated the mean baseline using shuffled five-fold cross-validation on the training partition. 
+- Saved cross-validation results and vehicle split assignments. 
+- Evaluated Linear Regression on feature sets A and B using the same five folds. 
+- Evaluated 24 decision tree configurations across the same five folds and selected the best setting for each feature set by mean validation MAE. 
+- Saved training and validation metrics for all decision tree configurations. 
+- Compared baseline, Linear Regression, and Decision Tree cross-validation results.
 
 Remaining:
-- Compare Decision Tree Regression on features A and B.
-- Compare neural network architectures on the same feature sets and folds.
-- Decision Tree hyperparameter search and training/validation error analysis.
-- Final held-out test evaluation after model selection.
-- Model interpretation, diagnostic plots, and largest-error analysis.
-- Bundled sample, `main.py` entry point, and clean-environment verification.
-- Final `report.md`, including contributions and AI assistance disclosure.
+- Compare neural network architectures on the same feature sets and folds. 
+- Interpret training and validation errors across tree depths. 
+- Complete model selection and evaluate the selected configurations on the held-out test partition. 
+- Complete model interpretation, diagnostic plots, and largest-error analysis. 
+- Add a bundled sample and the `main.py` entry point, then verify execution in a clean environment. 
 
 ## Data
 
@@ -103,6 +103,7 @@ Feature Set A relies on engine displacement and cylinder count.
 Feature Set B, on the hand, incorporates model year, vehicle class, drivetrain, transmission, fuel grade and technology indicators.
 
 | Model | Mean MAE (MPG) | Mean RMSE (MPG)
+|---|---:|---:|
 | Mean baseline | 3.8156 | 4.8706
 | Linear Regression A | 2.3479 | 3.0617
 | Linear Regression B | 1.5283 | 2.0878
@@ -110,10 +111,28 @@ Feature Set B, on the hand, incorporates model year, vehicle class, drivetrain, 
 Adding the expanded vehicle features reduced cross-validation MAE by 0.8197 MPG (about 35%)
 compared with the engine-only linear model.
 
-- Linear regression fold results (result/full/linear_cv_folds.csv)
-- Linear regression comparison summary (result/full/linear_cv_summary.csv)
+- Linear regression fold results (results/full/linear_cv_folds.csv)
+- Linear regression comparison summary (results/full/linear_cv_summary.csv)
 
-## Run the current baseline, linear regression
+## Decision Tree Results
+
+Decision Tree Regression was assessed using the identical five training validation folds. 
+The search employed max_depth values of 3, 5, 8, and 12 alongside min_samples_leaf values of 10, 25, and 50.
+
+| Feature set | Selected max_depth | Selected min_samples_leaf | Training MAE | CV MAE | CV RMSE |
+|---|---:|---:|---:|---:|---:|
+| A | 12 | 10 | 1.8891 | 1.8951 | 2.4921 |
+| B | 12 | 10 | 1.0009 | 1.0808 | 1.4661 |
+
+All errors are reported in MPG. Settings were chosen based on the average validation MAE. 
+Decision Tree B outperformed Linear Regression B by approximately 29.3% in CV MAE reduction. 
+These results stem from cross-validation model selection.
+
+Fold results (results/full/tree_cv_folds.csv)
+Search Summary (results/full/tree_cv_summary.csv)
+Selected settings (results/full/tree_cv_best.csv)
+
+## Run the current baseline, linear regression and decision tree
 
 Tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3,
 pandas 2.2.3, and scikit-learn 1.6.1.
@@ -129,9 +148,10 @@ python -m pip install -r requirements.txt
 Place the original `vehicles.csv` in the repository root, then run:
 
 ```bash
-python -m src.examine.py --input vehicles.csv --expected-sha256 e840f1532db12a92a5f57228f137ee08704dd070aa201d02fc5d6d8a5ebe8b74
-python -m src.baseline.py
-python -m src.linear_cv.py
+python -m src.examine --input vehicles.csv --expected-sha256 e840f1532db12a92a5f57228f137ee08704dd070aa201d02fc5d6d8a5ebe8b74
+python -m src.baseline
+python -m src.linear_cv
+python -m src.tree_cv
 ```
 
 The audit writes `results/full/data_audit.json`.
