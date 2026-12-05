@@ -26,9 +26,9 @@ Completed:
 - Evaluated 24 decision tree configurations across the same five folds and selected the best setting for each feature set by mean validation MAE. 
 - Saved training and validation metrics for all decision tree configurations. 
 - Compared baseline, Linear Regression, and Decision Tree cross-validation results.
+- Compare neural network architectures on the same feature sets and folds. 
 
 Remaining:
-- Compare neural network architectures on the same feature sets and folds. 
 - Interpret training and validation errors across tree depths. 
 - Complete model selection and evaluate the selected configurations on the held-out test partition. 
 - Complete model interpretation, diagnostic plots, and largest-error analysis. 
@@ -132,6 +132,21 @@ Fold results (results/full/tree_cv_folds.csv)
 Search Summary (results/full/tree_cv_summary.csv)
 Selected settings (results/full/tree_cv_best.csv)
 
+## Neural Network Results 
+
+Compared two MLP architectures on feature sets A and B using the same five validation folds as the linear regression and decision tree models. 
+| Feature set | Hidden layer sizes | Mean CV MAE (MPG) | Mean CV RMSE (MPG) | 
+|---|---|---:|---:| 
+| A | (32,) | 2.0507 | 2.6440 | 
+| A | (32, 16) | 2.0438 | 2.6601 | 
+| B | (32,) | 1.1090 | 1.5051 | 
+| B | (32, 16) | 1.0229 | 1.3985 | 
+The two-layer MLP with feature set B had the lowest mean validation MAE. 
+Its MAE was 0.0579 MPG lower than that of the best decision tree (1.0808 MPG), a reduction of about 5.4%. 
+We selected this MLP for held-out evaluation based on mean validation MAE. 
+The single-layer MLP on feature set A reached the 300-epoch limit in folds 3 and 5. 
+Both scores are included in the table.
+
 ## Run the current baseline, linear regression and decision tree
 
 Tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3,
@@ -152,6 +167,7 @@ python -m src.examine --input vehicles.csv --expected-sha256 e840f1532db12a92a5f
 python -m src.baseline
 python -m src.linear_cv
 python -m src.tree_cv
+python -m src.mlp
 ```
 
 The audit writes `results/full/data_audit.json`.
