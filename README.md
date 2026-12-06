@@ -9,10 +9,10 @@ from vehicle specifications, and does adding broader vehicle and
 technology characteristics improve prediction compared with basic
 engine specifications alone?
 
-The approved project compares a training-mean baseline, Linear
-Regression, and Decision Tree Regression using two feature sets.
+The project compares a training-mean baseline with Linear Regression, Decision Tree Regression, and multilayer perceptron (MLP) regression. 
+Each regression method is evaluated on two feature sets.
 
-## Project status — December 3, 2026
+## Project status — December 5, 2026
 
 Completed: 
 - Downloaded and inspected the DOE/EPA vehicle dataset. 
@@ -26,13 +26,16 @@ Completed:
 - Evaluated 24 decision tree configurations across the same five folds and selected the best setting for each feature set by mean validation MAE. 
 - Saved training and validation metrics for all decision tree configurations. 
 - Compared baseline, Linear Regression, and Decision Tree cross-validation results.
-- Compare neural network architectures on the same feature sets and folds. 
+- Compared two MLP architectures, `(32,)` and `(32, 16)`, on both feature sets using the same five validation folds. 
+- Selected the two-layer MLP with Feature Set B by mean validation MAE, then evaluated the baseline and six fitted 
+  models on the fixed 8,714-record test partition.
 
 Remaining:
-- Interpret training and validation errors across tree depths. 
-- Complete model selection and evaluate the selected configurations on the held-out test partition. 
-- Complete model interpretation, diagnostic plots, and largest-error analysis. 
-- Add a bundled sample and the `main.py` entry point, then verify execution in a clean environment. 
+- Analyze training and validation errors across tree depths. 
+- Interpret the linear regression coefficients and the selected tree's main splits. 
+- Plot actual versus predicted MPG and residuals for MLP B, and examine the five held-out vehicles with the largest absolute errors. 
+- Add the bundled sample and the `main.py` entry point for sample and full runs, then verify the sample run from a fresh clone. 
+- Complete `report.md`, including limitations, contributions, and AI assistance.
 
 ## Data
 
@@ -73,14 +76,25 @@ The original `vehicles.csv` is excluded from Git. Preserve this snapshot
 locally. The live download may change, so a later download may produce
 different counts and results.
 
-## Preliminary baseline results
+### Feature sets 
+- **Feature Set A (engine only)** used engine displacement (`displ`) and 
+    cylinder count (`cylinders`). 
+- **Feature Set B (expanded)** added model year (`year`), vehicle class (`VClass`), 
+    drivetrain (`drive`), transmission (`trany`), fuel grade (`fuelType1`), and 
+    the technology indicators `tCharger`, `sCharger`, and `startStop`. 
+    
+Vehicle identifiers and fuel-economy-derived variables were excluded from the model inputs. 
+All models used the same saved train/test partition.
+
+## Baseline cross-validation results
 
 The baseline is `DummyRegressor(strategy="mean")`. Each fold predicts
 the mean target of its own training subset.
 
-The 80/20 split and shuffled five-fold cross-validation use seed 42.
-Cross-validation uses only the 34,853-record training partition.
-The 8,714-record held-out test partition has not been evaluated.
+The 80/20 split and shuffled five-fold cross-validation used seed 42. 
+Cross-validation used only the 34,853 training records. 
+The remaining 8,714 records were reserved until model selection was complete 
+and were then used for the final held-out evaluation.
 
 | Metric | CV mean (MPG) | SD across folds (MPG) |
 |---|---:|---:|
@@ -100,7 +114,7 @@ Saved evidence:
 
 Both models used the same five validation folds in the training partition. 
 Feature Set A relies on engine displacement and cylinder count.
-Feature Set B, on the hand, incorporates model year, vehicle class, drivetrain, transmission, fuel grade and technology indicators.
+Feature Set B adds model year, vehicle class, drivetrain, transmission, fuel grade, and technology indicators.
 
 | Model | Mean MAE (MPG) | Mean RMSE (MPG)
 |---|---:|---:|
@@ -132,22 +146,51 @@ Fold results (results/full/tree_cv_folds.csv)
 Search Summary (results/full/tree_cv_summary.csv)
 Selected settings (results/full/tree_cv_best.csv)
 
-## Neural Network Results 
+## Neural network cross-validation results
 
-Compared two MLP architectures on feature sets A and B using the same five validation folds as the linear regression and decision tree models. 
+Compared two MLP architectures on feature sets A and B using the same five validation folds as the linear regression and decision tree models.
+
 | Feature set | Hidden layer sizes | Mean CV MAE (MPG) | Mean CV RMSE (MPG) | 
 |---|---|---:|---:| 
 | A | (32,) | 2.0507 | 2.6440 | 
 | A | (32, 16) | 2.0438 | 2.6601 | 
 | B | (32,) | 1.1090 | 1.5051 | 
-| B | (32, 16) | 1.0229 | 1.3985 | 
+| B | (32, 16) | 1.0229 | 1.3985 |
+
 The two-layer MLP with feature set B had the lowest mean validation MAE. 
 Its MAE was 0.0579 MPG lower than that of the best decision tree (1.0808 MPG), a reduction of about 5.4%. 
 We selected this MLP for held-out evaluation based on mean validation MAE. 
 The single-layer MLP on feature set A reached the 300-epoch limit in folds 3 and 5. 
-Both scores are included in the table.
+Both folds were included in the reported five-fold averages.
 
-## Run the current baseline, linear regression and decision tree
+## Final held-out test results
+
+Model selection used mean five-fold validation MAE on the training partition. 
+After the configurations were fixed, each model was fitted on the training partition and evaluated on the same 8,714 test vehicles. 
+Lower values are better for both metrics.
+
+| Model | Feature set | Test MAE (MPG) | Test RMSE (MPG) | 
+|---|---|---:|---:| 
+| Training-mean baseline | — | 3.8085 | 4.8565 | 
+| Linear Regression | A | 2.3306 | 3.0331 | 
+| Linear Regression | B | 1.5039 | 2.0404 | 
+| Decision Tree | A | 1.8603 | 2.4472 | 
+| Decision Tree | B | 1.0410 | 1.4175 | 
+| MLP (32, 16) | A | 2.0173 | 2.6226 | 
+| MLP (32, 16) | B | **0.9886** | **1.3397** |
+
+Feature Set B reduced test MAE for every regression method. The reduction was 0.8267 MPG for Linear Regression, 
+0.8193 MPG for the Decision Tree, and 1.0287 MPG for the MLP. The MLP selected by cross-validation also had the 
+lowest test MAE, 74.0% below the training-mean baseline.
+
+- [Held-out metrics for all models](results/full/heldout_metrics.csv) 
+- [MLP B predictions and residuals](results/full/heldout_mlp_b_predictions.csv) 
+- [Five largest absolute errors for MLP B](results/full/heldout_mlp_b_top5.csv)
+
+The random split measures performance on vehicles drawn from the same dataset. 
+Performance on future model years or previously unseen model families would require a separate evaluation.
+
+## Run the full-data experiments
 
 Tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3,
 pandas 2.2.3, and scikit-learn 1.6.1.
@@ -168,6 +211,7 @@ python -m src.baseline
 python -m src.linear_cv
 python -m src.tree_cv
 python -m src.mlp
+python -m src.final
 ```
 
 The audit writes `results/full/data_audit.json`.
@@ -176,21 +220,6 @@ listed above. Re-running replaces these generated files.
 
 The current baseline requires the full CSV locally. The offline bundled
 sample and required `python main.py` interface are planned next.
-
-## Planned comparisons
-
-- Feature Set A: `displ`, `cylinders`.
-- Feature Set B: Set A plus `year`, `VClass`, `drive`, `trany`,
-  `fuelType1`, `tCharger`, `sCharger`, and `startStop`.
-- Models: mean baseline, Linear Regression, Decision Tree Regression and MLP regression
-- Tree grid: `max_depth` in [3, 5, 8, 12] and
-  `min_samples_leaf` in [10, 25, 50].
-- Selection metric: training cross-validation MAE, with RMSE also reported.
-
-Identifiers and fuel-economy-derived variables are excluded from model
-inputs. Final comparisons will use consistent partitions. Interpretation
-will describe predictive associations and the limits of random-split
-generalization.
 
 ## AI assistance
 
