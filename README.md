@@ -29,11 +29,11 @@ Completed:
 - Compared two MLP architectures, `(32,)` and `(32, 16)`, on both feature sets using the same five validation folds. 
 - Selected the two-layer MLP with Feature Set B by mean validation MAE, then evaluated the baseline and six fitted 
   models on the fixed 8,714-record test partition.
+- Generated actual-versus-predicted and residual plots for MLP B and examined the five largest absolute errors on the held-out test set.
 
 Remaining:
 - Analyze training and validation errors across tree depths. 
 - Interpret the linear regression coefficients and the selected tree's main splits. 
-- Plot actual versus predicted MPG and residuals for MLP B, and examine the five held-out vehicles with the largest absolute errors. 
 - Add the bundled sample and the `main.py` entry point for sample and full runs, then verify the sample run from a fresh clone. 
 - Complete `report.md`, including limitations, contributions, and AI assistance.
 
@@ -212,6 +212,7 @@ python -m src.linear_cv
 python -m src.tree_cv
 python -m src.mlp
 python -m src.final
+python -m src.error_analysis
 ```
 
 The audit writes `results/full/data_audit.json`.
@@ -221,9 +222,11 @@ listed above. Re-running replaces these generated files.
 The current baseline requires the full CSV locally. The offline bundled
 sample and required `python main.py` interface are planned next.
 
-## AI assistance
+## AI assistance and contribution.
 
-ChatGPT debugging the `NA` parsing issue, interpreting execution output, and
-drafting documentation.
+Used OpenAI's ChatGPT debugging the `NA` parsing issue, interpreting execution output, debugging held-out evaluation and plotting.
+I also used it to discuss the results and draft parts of the project documentation.
+
+I ran the experiments locally on the DOE/EPA vehicle dataset. I checked the data audit and split counts, and after reorganizing the code, I verified that the linear regression results matched the earlier saved results. I generated both diagnostic figures with Matplotlib from the saved predictions for the 8,714 held-out records.
 
 The final report will update this disclosure to reflect the completed work.
