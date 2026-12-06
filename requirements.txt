@@ -8,3 +8,4 @@ scikit-learn==1.6.1
 scipy==1.15.3
 threadpoolctl==3.8.0
 tzdata==2026.6
+matplotlib==3.10.8
