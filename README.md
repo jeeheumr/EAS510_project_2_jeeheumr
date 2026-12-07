@@ -30,11 +30,11 @@ Completed:
 - Selected the two-layer MLP with Feature Set B by mean validation MAE, then evaluated the baseline and six fitted 
   models on the fixed 8,714-record test partition.
 - Generated actual-versus-predicted and residual plots for MLP B and examined the five largest absolute errors on the held-out test set.
+- Add the bundled sample and verified the default run from a fresh clone
 
 Remaining:
 - Analyze training and validation errors across tree depths. 
 - Interpret the linear regression coefficients and the selected tree's main splits. 
-- Add the bundled sample and the `main.py` entry point for sample and full runs, then verify the sample run from a fresh clone. 
 - Complete `report.md`, including limitations, contributions, and AI assistance.
 
 ## Data
@@ -190,37 +190,33 @@ lowest test MAE, 74.0% below the training-mean baseline.
 The random split measures performance on vehicles drawn from the same dataset. 
 Performance on future model years or previously unseen model families would require a separate evaluation.
 
-## Run the full-data experiments
+## Run the bundled sample 
 
-Tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3,
-pandas 2.2.3, and scikit-learn 1.6.1.
+From the repository root, create and activate a Python 3.12 environment:
 
-From the repository root:
-
-```bash
+```bash 
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-```
+python main.py
+``` 
+The [bundled sample](data/sample/vehicles_sample.csv) contains 1,600 training records and 400 test records sampled separately from the original partitions with seed 42. After dependency installation, the sample runs offline without the original `vehicles.csv`. 
 
-Place the original `vehicles.csv` in the repository root, then run:
+The command fits and evaluates all seven model configurations and saves their [sample metrics](results/sample/metrics.csv). Expected results include a baseline MAE of 3.7142 MPG and an MLP B MAE of 1.3704 MPG (RMSE 1.8206 MPG). 
+
+A fresh-clone Linux CPU run with Python 3.12.16 and scikit-learn 1.6.1 took about 2.9 seconds and used about 152 MiB of peak memory. All seven models matched the macOS sample results within 0.0001 MPG for both metrics. 
+
+## Run the full-data experiments
+
+Use the same activated environment. Place the original `vehicles.csv` in the repository root alongside `main.py`. The Data section above lists the download source and SHA-256 checksum for the project snapshot. 
 
 ```bash
-python -m src.examine --input vehicles.csv --expected-sha256 e840f1532db12a92a5f57228f137ee08704dd070aa201d02fc5d6d8a5ebe8b74
-python -m src.baseline
-python -m src.linear_cv
-python -m src.tree_cv
-python -m src.mlp
-python -m src.final
-python -m src.error_analysis
-```
+python main.py --full
+``` 
 
-The audit writes `results/full/data_audit.json`.
-The baseline writes the split assignments, fold metrics, and summary
-listed above. Re-running replaces these generated files.
+This command checks the CSV checksum, audits the data, runs the baseline and cross-validation comparisons, evaluates the fixed models on the held-out test set, and generates the diagnostic plots. It writes results to `results/full/`, including the [held-out metrics](results/full/heldout_metrics.csv). Re-running the command replaces the generated full-data outputs. 
 
-The current baseline requires the full CSV locally. The offline bundled
-sample and required `python main.py` interface are planned next.
+The full experiments were tested on macOS with Python 3.12.4, NumPy 2.2.6, SciPy 1.15.3, pandas 2.2.3, and scikit-learn 1.6.1.
 
 ## AI assistance and contribution.
 
